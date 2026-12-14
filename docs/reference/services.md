@@ -45,6 +45,7 @@
 | FileFlows   | Automated media pipelines |
 | Jackett     | Torrent index/RSS manager |
 | Jellyfin    | Media client              |
+| Jellystat   | Jellyfin statistics       |
 | Komga       | Comic/manga client        |
 | qBittorrent | Torrent client            |
 | Radarr      | Movie manager             |

@@ -32,6 +32,7 @@ None.
 | Variable              | Description |
 |-----------------------|-------------|
 | `BAZARR_API_KEY`      | Metrics     |
+| `JELLYSTAT_SECRET`    | -           |
 | `QBITTORRENT_API_KEY` | Metrics     |
 | `RADARR_API_KEY`      | Metrics     |
 | `SONARR_API_KEY`      | Metrics     |

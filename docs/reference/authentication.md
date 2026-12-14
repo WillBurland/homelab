@@ -50,6 +50,7 @@ In these cases, strong credentials and 2FA are used for obvious reasons.
 | FileFlows   | Forward auth |
 | Jackett     | Forward auth |
 | Jellyfin    | Forward auth |
+| Jellystat   | Forward auth |
 | Komga       | Forward auth |
 | qBittorrent | Forward auth |
 | Radarr      | Forward auth |

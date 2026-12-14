@@ -128,10 +128,48 @@ services:
       - ${CONFIG_ROOT}/jellyfin/config/index.html:/usr/share/jellyfin/web/index.html
       - ${NAS}:${NAS}
 
+  jellystat:
+    image: ghcr.io/jellystat/jellystat-api-core:2.0
+    container_name: jellystat
+    mac_address: "16:05:01:00:00:00"
+    <<: *common_service
+    labels:
+      <<: *auto_update
+    depends_on:
+      jellystat-postgres:
+        condition: service_healthy
+    environment:
+      <<: *common_env
+      DB_HOST: jellystat-postgres
+      DB_USERNAME: jellystat
+      DB_PASSWORD: jellystat
+      DB_NAME: jellystat
+      JWT_KEY: ${JELLYSTAT_SECRET}
+    volumes:
+      - ${CONFIG_ROOT}/jellystat:/app/backups
+
+  jellystat-postgres:
+    image: postgres:18
+    container_name: jellystat-postgres
+    mac_address: "16:05:02:00:00:00"
+    <<: *common_service
+    labels:
+      <<: *auto_update
+    environment:
+      <<: *common_env
+      POSTGRES_USER: jellystat
+      POSTGRES_PASSWORD: jellystat
+      POSTGRES_DB: jellystat
+    healthcheck:
+      <<: *healthcheck_defaults
+      test: ["CMD-SHELL", "pg_isready -U jellystat -d jellystat"]
+    volumes:
+      - ${CONFIG_ROOT}/jellystat-postgres:/var/lib/postgresql
+
   komga:
     image: ghcr.io/gotson/komga:1.x
     container_name: komga
-    mac_address: "16:05:01:00:00:00"
+    mac_address: "16:06:01:00:00:00"
     <<: *common_service
     labels:
       <<: *monitor_updates_only
@@ -152,7 +190,7 @@ services:
   qbittorrent:
     image: lscr.io/linuxserver/qbittorrent:latest
     container_name: qbittorrent
-    mac_address: "16:06:01:00:00:00"
+    mac_address: "16:07:01:00:00:00"
     <<: *common_service
     labels:
       <<: *auto_update
@@ -174,7 +212,7 @@ services:
   qbittorrent-exporter:
     image: ghcr.io/martabal/qbittorrent-exporter:latest
     container_name: qbittorrent-exporter
-    mac_address: "16:06:01:01:00:00"
+    mac_address: "16:07:01:01:00:00"
     <<: *common_service
     labels:
       <<: *auto_update
@@ -189,7 +227,7 @@ services:
   qbittorrent-cleaner:
     image: forgejo.willburland.com/willburland/qbittorrent-cleaner:latest
     container_name: qbittorrent-cleaner
-    mac_address: "16:07:01:00:00:00"
+    mac_address: "16:08:01:00:00:00"
     <<: *common_service
     labels:
       <<: *auto_update
@@ -204,7 +242,7 @@ services:
   radarr:
     image: lscr.io/linuxserver/radarr:latest
     container_name: radarr
-    mac_address: "16:08:01:00:00:00"
+    mac_address: "16:09:01:00:00:00"
     <<: *common_service
     labels:
       <<: *auto_update
@@ -223,7 +261,7 @@ services:
   radarr-exporter:
     image: ghcr.io/onedr0p/exportarr:v2
     container_name: radarr-exporter
-    mac_address: "16:08:01:01:00:00"
+    mac_address: "16:09:01:01:00:00"
     <<: *common_service
     labels:
       <<: *auto_update
@@ -240,7 +278,7 @@ services:
   seerr:
     image: ghcr.io/seerr-team/seerr:v3
     container_name: seerr
-    mac_address: "16:09:01:00:00:00"
+    mac_address: "16:0A:01:00:00:00"
     <<: *common_service
     labels:
       <<: *auto_update
@@ -258,7 +296,7 @@ services:
   sonarr:
     image: lscr.io/linuxserver/sonarr:latest
     container_name: sonarr
-    mac_address: "16:0A:01:00:00:00"
+    mac_address: "16:0B:01:00:00:00"
     <<: *common_service
     labels:
       <<: *auto_update
@@ -277,7 +315,7 @@ services:
   sonarr-exporter:
     image: ghcr.io/onedr0p/exportarr:v2
     container_name: sonarr-exporter
-    mac_address: "16:0A:01:01:00:00"
+    mac_address: "16:0B:01:01:00:00"
     <<: *common_service
     labels:
       <<: *auto_update
