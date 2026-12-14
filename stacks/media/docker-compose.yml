@@ -146,7 +146,7 @@ services:
       DB_NAME: jellystat
       JWT_KEY: ${JELLYSTAT_SECRET}
     volumes:
-      - ${CONFIG_ROOT}/jellystat:/app/backups
+      - ${CONFIG_ROOT}/jellystat/backups:/app/backups
 
   jellystat-postgres:
     image: postgres:18
