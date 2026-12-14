@@ -93,10 +93,7 @@ services:
       POSTGRES_PASSWORD: authentik
       POSTGRES_USER: authentik
     healthcheck:
-      interval: 30s
-      timeout: 5s
-      retries: 5
-      start_period: 20s
+      <<: *healthcheck_defaults
       test: ["CMD-SHELL", "pg_isready -U authentik -d authentik"]
     volumes:
       - ${CONFIG_ROOT}/authentik-postgres/data:/var/lib/postgresql/data

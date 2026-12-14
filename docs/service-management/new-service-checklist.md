@@ -21,12 +21,13 @@ Not all of these steps are applicable to every container, such as services witho
 
 1. Assign an NPM entry. Don't forget Authentik config!!!
 2. Assign a Pi-Hole local DNS entry.
+3. Assign a Cloudflare public DNS entry.
 
 ## Monitoring
 
 1. Add its entry to Uptime Kuma.
-2. Add Prometheus routes, deploying metric exporter if required.
-3. Add Grafana dashboard.
+2. Add Prometheus routes if applicable, deploying metric exporter if required.
+3. Add Grafana dashboard, if applicable.
 
 ## Miscellaneous
 

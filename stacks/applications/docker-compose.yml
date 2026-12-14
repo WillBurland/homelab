@@ -53,8 +53,10 @@ services:
     labels:
       <<: *pinned_version
     depends_on:
-      - immich-redis
-      - immich-postgres
+      immich-redis:
+        condition: service_healthy
+      immich-postgres:
+        condition: service_healthy
     environment:
       <<: *common_env
       DB_HOSTNAME: immich-postgres
