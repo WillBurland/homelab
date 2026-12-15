@@ -120,9 +120,11 @@ services:
         condition: service_healthy
     environment:
       <<: *common_env
-      PIHOLE_HOSTNAME: "http://pihole:80"
+      PIHOLE_HOSTNAME: "pihole"
       PIHOLE_PASSWORD: "${PIHOLE_PASSWORD}"
       PORT: 9617
+    healthcheck:
+      test: ["CMD", "./pihole-exporter", "-healthcheck"]
 
   tailscale:
     image: tailscale/tailscale:stable
