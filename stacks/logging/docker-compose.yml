@@ -69,8 +69,6 @@ services:
       <<: *healthcheck_defaults
       test: ["CMD-SHELL", "wget --spider -q http://127.0.0.1:3000/api/health || exit 1"]
       start_period: 45s
-    ports:
-      - ${GRAFANA_PORT}:3000
     volumes:
       - ${CONFIG_ROOT}/grafana/data:/var/lib/grafana
 
@@ -110,8 +108,6 @@ services:
     healthcheck:
       <<: *healthcheck_defaults
       test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:9090/-/healthy"]
-    ports:
-      - ${PROMETHEUS_PORT}:9090
     volumes:
       - ${CONFIG_ROOT}/prometheus/data:/prometheus
       - ${CONFIG_ROOT}/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
@@ -131,9 +127,6 @@ services:
     healthcheck:
       <<: *healthcheck_defaults
       test: ["CMD", "curl", "-f", "http://127.0.0.1:8080/api/health"]
-    ports:
-      - ${SCRUTINY_PORT_UI}:8080
-      - ${SCRUTINY_PORT_DB}:8086
     volumes:
       - ${CONFIG_ROOT}/scrutiny/config:/config
       - ${CONFIG_ROOT}/scrutiny/influxdb:/opt/scrutiny/influxdb
@@ -149,8 +142,6 @@ services:
       <<: *monitor_updates_only
     environment:
       <<: *common_env
-    ports:
-      - ${UPTIME_KUMA_PORT}:3001
     volumes:
       - ${CONFIG_ROOT}/uptime-kuma/data:/app/data
 

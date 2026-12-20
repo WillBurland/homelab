@@ -41,8 +41,6 @@ services:
     healthcheck:
       <<: *healthcheck_defaults
       test: ["CMD", "curl", "-f", "http://127.0.0.1:6767"]
-    ports:
-      - ${BAZARR_PORT}:6767
     volumes:
       - ${CONFIG_ROOT}/bazarr/config:/config
       - ${NAS}:${NAS}
@@ -77,8 +75,6 @@ services:
     healthcheck:
       <<: *healthcheck_defaults
       test: ["CMD", "curl", "-f", "http://127.0.0.1:5000"]
-    ports:
-      - ${FILEFLOWS_PORT}:5000
     volumes:
       - ${CONFIG_ROOT}/fileflows/data:/app/Data
       - ${CONFIG_ROOT}/fileflows/temp:/temp
@@ -98,8 +94,6 @@ services:
     healthcheck:
       <<: *healthcheck_defaults
       test: ["CMD", "curl", "-f", "http://127.0.0.1:9117"]
-    ports:
-      - ${JACKETT_PORT}:9117
     volumes:
       - ${CONFIG_ROOT}/jackett/config:/config
 
@@ -179,8 +173,7 @@ services:
     healthcheck:
       <<: *healthcheck_defaults
       test: ["CMD", "bash", "-c", "exec 5<>/dev/tcp/127.0.0.1/25600"]
-    ports:
-      - ${KOMGA_PORT}:25600
+      start_period: 90s
     volumes:
       - ${CONFIG_ROOT}/komga/config:/config
       - ${CONFIG_ROOT}/komga/data:/data
@@ -196,15 +189,13 @@ services:
       <<: *auto_update
     environment:
       <<: *common_env
-      WEBUI_PORT: ${QBITTORRENT_PORT_UI}
-      TORRENTING_PORT: ${QBITTORRENT_PORT_TRAFFIC}
+      TORRENTING_PORT: ${QBITTORRENT_PORT}
     healthcheck:
       <<: *healthcheck_defaults
       test: ["CMD", "curl", "-f", "http://127.0.0.1:8080"]
     ports:
-      - ${QBITTORRENT_PORT_UI}:8080
-      - ${QBITTORRENT_PORT_TRAFFIC}:6881
-      - ${QBITTORRENT_PORT_TRAFFIC}:6881/udp
+      - ${QBITTORRENT_PORT}:${QBITTORRENT_PORT}
+      - ${QBITTORRENT_PORT}:${QBITTORRENT_PORT}/udp
     volumes:
       - ${CONFIG_ROOT}/qbittorrent/config:/config
       - ${APPS}:${APPS}
@@ -251,8 +242,6 @@ services:
     healthcheck:
       <<: *healthcheck_defaults
       test: ["CMD", "curl", "-f", "http://127.0.0.1:7878/ping"]
-    ports:
-      - ${RADARR_PORT}:7878
     volumes:
       - ${CONFIG_ROOT}/radarr/config:/config
       - ${NAS}:${NAS}
@@ -288,8 +277,6 @@ services:
     healthcheck:
       <<: *healthcheck_defaults
       test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:5055"]
-    ports:
-      - ${SEERR_PORT}:5055
     volumes:
       - ${CONFIG_ROOT}/seerr/config:/app/config
 
@@ -305,8 +292,6 @@ services:
     healthcheck:
       <<: *healthcheck_defaults
       test: ["CMD", "curl", "-f", "http://127.0.0.1:8989/ping"]
-    ports:
-      - ${SONARR_PORT}:8989
     volumes:
       - ${CONFIG_ROOT}/sonarr/config:/config
       - ${NAS}:${NAS}

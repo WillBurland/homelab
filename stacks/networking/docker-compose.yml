@@ -64,8 +64,6 @@ services:
       <<: *healthcheck_defaults
       test: ["CMD", "curl", "-f", "http://127.0.0.1:8191/health"]
       start_period: 60s
-    ports:
-      - ${FLARESOLVERR_PORT}:8191
     volumes:
       - ${CONFIG_ROOT}/flaresolverr/config:/config
 
@@ -103,8 +101,6 @@ services:
     ports:
       - ${PIHOLE_PORT_DNS}:53
       - ${PIHOLE_PORT_DNS}:53/udp
-      - ${PIHOLE_PORT_HTTP_UI}:80
-      - ${PIHOLE_PORT_HTTPS_UI}:443
     volumes:
       - ${CONFIG_ROOT}/pihole/data:/etc/pihole
 

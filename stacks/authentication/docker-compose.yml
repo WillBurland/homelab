@@ -46,11 +46,8 @@ services:
       AUTHENTIK_POSTGRESQL__NAME: authentik
       AUTHENTIK_POSTGRESQL__PASSWORD: authentik
       AUTHENTIK_POSTGRESQL__USER: authentik
-      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY:?secret key required}
+      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY}
     shm_size: 512mb
-    ports:
-      - ${AUTHENTIK_PORT_HTTP}:9000
-      - ${AUTHENTIK_PORT_HTTPS}:9443
     volumes:
       - ${CONFIG_ROOT}/authentik-server/data:/data
       - ${CONFIG_ROOT}/authentik-server/custom-templates:/templates
@@ -107,8 +104,6 @@ services:
       <<: *pinned_version
     environment:
       <<: *common_env
-    ports:
-      - ${VAULTWARDEN_PORT}:80
     volumes:
       - ${CONFIG_ROOT}/vaultwarden/data:/data
 
