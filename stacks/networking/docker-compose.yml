@@ -30,12 +30,12 @@ x-watchtower-pinned: &pinned_version
 name: homelab-networking
 services:
   cloudflared:
-    image: cloudflare/cloudflared:2026.10.3
+    image: cloudflare/cloudflared:latest
     container_name: cloudflared
     mac_address: "1A:01:01:00:00:00"
     <<: *common_service
     labels:
-      <<: *pinned_version
+      <<: *auto_update
     command:
       - "tunnel"
       - "--protocol=http2"
