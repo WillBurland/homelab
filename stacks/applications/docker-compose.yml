@@ -46,7 +46,7 @@ services:
       - ${NAS}:${NAS}
 
   immich-server:
-    image: ghcr.io/immich-app/immich-server:v3
+    image: ghcr.io/immich-app/immich-server:v4
     container_name: immich-server
     mac_address: "06:02:01:00:00:00"
     <<: *common_service
@@ -70,10 +70,11 @@ services:
       - ${IMMICH_SERVER_PORT}:2283
     volumes:
       - ${CONFIG_ROOT}/immich-server/data:/data
+      - ${CONFIG_ROOT}/immich-server/cache:/cache
       - /etc/localtime:/etc/localtime:ro
 
   immich-ml:
-    image: ghcr.io/immich-app/immich-machine-learning:v3
+    image: ghcr.io/immich-app/immich-machine-learning:v4
     container_name: immich-ml
     mac_address: "06:02:02:00:00:00"
     <<: *common_service
@@ -85,7 +86,7 @@ services:
       - ${CONFIG_ROOT}/immich-ml/cache:/cache
 
   immich-postgres:
-    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade
     container_name: immich-postgres
     mac_address: "06:02:03:00:00:00"
     <<: *common_service
