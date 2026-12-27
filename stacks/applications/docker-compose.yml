@@ -30,7 +30,7 @@ x-watchtower-pinned: &pinned_version
 name: homelab-applications
 services:
   homepage:
-    image: ghcr.io/gethomepage/homepage:v1
+    image: ghcr.io/gethomepage/homepage:v2
     container_name: homepage
     mac_address: "06:01:01:00:00:00"
     <<: *common_service
