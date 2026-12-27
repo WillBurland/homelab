@@ -30,7 +30,7 @@ x-watchtower-pinned: &pinned_version
 name: homelab-development
 services:
   forgejo:
-    image: codeberg.org/forgejo/forgejo:16
+    image: codeberg.org/forgejo/forgejo:17
     container_name: forgejo
     mac_address: "0E:01:01:00:00:00"
     <<: *common_service

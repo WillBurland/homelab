@@ -2,6 +2,7 @@
 
 ## Todo Next
 
+- [ ] **MIGRATE** - Forgejo Postgres 14 (EOL) to a supported version.
 - [ ] **CONFIG** - Grafana dashboards for all Prometheus targets.
 - [ ] **CONFIG** - Grafana alerts for critical metrics.
 
@@ -9,7 +10,7 @@
 
 - [ ] **RESEARCH** - Non-native OIDC integration for services using forward-auth.
 - [ ] **CONFIG** - Separate/restrict Docker networks.
-- [ ] **DEPLOY** - Container new release RSS notifications.
+- [ ] **DEPLOY** - Automated major release RSS notifications.
 - [ ] **DEPLOY** - Home Assistant.
 
 ## Done
@@ -28,3 +29,4 @@
 - [X] **CONFIG** - Prometheus scraping for all exporters.
 - [X] **MIGRATE** - Raw Docker Socket mounts to Docker Socket Proxy container where possible.
 - [X] **CONFIG** - Remove any unnecessary host port exposure, use Docker DNS when possible.
+- [X] **BUILD** - Manual major release checking script.

@@ -89,7 +89,7 @@ services:
       - ${CONFIG_ROOT}/nginx-proxy-manager/letsencrypt:/etc/letsencrypt
 
   pihole:
-    image: pihole/pihole:2026.10.0
+    image: pihole/pihole:2026.12.0
     container_name: pihole
     mac_address: "1A:04:01:00:00:00"
     <<: *common_service
