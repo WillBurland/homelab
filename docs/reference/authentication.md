@@ -28,10 +28,12 @@ In these cases, strong credentials and 2FA are used for obvious reasons.
 
 ## Development
 
-| Service    | Auth Method  |
-|------------|--------------|
-| Forgejo    | OIDC         |
-| Forgejo DB | -            |
+| Service     | Auth Method  |
+|-------------|--------------|
+| Cloudbeaver | Forward auth |
+| Forgejo     | OIDC         |
+| Forgejo DB  | -            |
+| Personal DB | -            |
 
 ## Logging
 

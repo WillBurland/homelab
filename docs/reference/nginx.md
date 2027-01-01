@@ -5,6 +5,7 @@
 | authentik   | Authentik           | None          |
 | bazarr      | Bazarr              | `base.conf`   |
 | fileflows   | FileFlows           | `base.conf`   |
+| cloudbeaver | CloudBeaver         | `base.conf`   |
 | forgejo     | Forgejo             | None          |
 | grafana     | Grafana             | None          |
 | home        | Homepage            | `base.conf`   |

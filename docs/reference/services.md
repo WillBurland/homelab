@@ -23,10 +23,12 @@
 
 ## Development
 
-| Service    | Description               |
-|------------|---------------------------|
-| Forgejo    | Git server & web UI       |
-| Forgejo DB | Forgejo Postgres database |
+| Service     | Description               |
+|-------------|---------------------------|
+| CloudBeaver | Web UI DB manager         |
+| Forgejo     | Git server & web UI       |
+| Forgejo DB  | Forgejo Postgres database |
+| Personal DB | Postgres database         |
 
 ## Logging
 
