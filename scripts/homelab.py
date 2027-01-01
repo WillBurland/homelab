@@ -1,9 +1,10 @@
 """Run the homelab repo scripts from one place.
 
 Usage:
-    scripts/homelab.py                  env + macs (quick, offline)
-    scripts/homelab.py all              env + macs + updates
+    scripts/homelab.py                  env + lint + macs (quick, offline)
+    scripts/homelab.py all              env + lint + macs + updates
     scripts/homelab.py env [args...]    build and check .env files
+    scripts/homelab.py lint [root]      lint Docker Compose files
     scripts/homelab.py macs [root]      validate MAC addresses
     scripts/homelab.py updates [-v]     look for new major image versions
 
@@ -18,10 +19,14 @@ import output
 
 TITLES = {
     "env": "Environment files",
+    "lint": "Compose lint",
     "macs": "MAC addresses",
     "updates": "Image updates",
 }
-GROUPS = {"check": ["env", "macs"], "all": ["env", "macs", "updates"]}
+GROUPS = {
+    "check": ["env", "lint", "macs"],
+    "all": ["env", "lint", "macs", "updates"],
+}
 
 
 def run(command, args):
