@@ -1,7 +1,7 @@
 x-common-env: &common_env
-  PUID: ${PUID}
-  PGID: ${PGID}
-  TZ: ${TZ}
+  PUID: "${PUID}"
+  PGID: "${PGID}"
+  TZ: "${TZ}"
 
 x-common-service: &common_service
   networks:
@@ -18,7 +18,7 @@ x-healthcheck-defaults: &healthcheck_defaults
 
 x-watchtower-auto-update: &auto_update
   com.centurylinklabs.watchtower.enable: "true"
-  com.centurylinklabs.watchtower.cooldown-delay: "24h"
+  com.centurylinklabs.watchtower.cooldown-delay: 24h
 
 x-watchtower-monitor-only: &monitor_updates_only
   com.centurylinklabs.watchtower.enable: "true"
@@ -38,7 +38,7 @@ services:
       <<: *auto_update
     environment:
       <<: *common_env
-      DOCKER_HOST: tcp://docker-proxy-read-only:2375
+      DOCKER_HOST: "tcp://docker-proxy-read-only:2375"
 
   grafana:
     image: grafana/grafana:13.0
@@ -55,7 +55,7 @@ services:
       GF_AUTH_GENERIC_OAUTH_ENABLED: "true"
       GF_AUTH_GENERIC_OAUTH_NAME: "authentik"
       GF_AUTH_GENERIC_OAUTH_CLIENT_ID: "fSrraNAb6yjx7LChfVnDo9dcP3CXr1pPX9gGKrBo"
-      GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: ${GRAFANA_AUTH_SECRET}
+      GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: "${GRAFANA_AUTH_SECRET}"
       GF_AUTH_GENERIC_OAUTH_SCOPES: "openid profile email"
       GF_AUTH_GENERIC_OAUTH_AUTH_URL: "https://authentik.${SERVER_DOMAIN}/application/o/authorize/"
       GF_AUTH_GENERIC_OAUTH_TOKEN_URL: "http://authentik-server:9000/application/o/token/"
@@ -70,7 +70,7 @@ services:
       test: ["CMD-SHELL", "wget --spider -q http://127.0.0.1:3000/api/health || exit 1"]
       start_period: 45s
     volumes:
-      - ${CONFIG_ROOT}/grafana/data:/var/lib/grafana
+      - "${CONFIG_ROOT}/grafana/data:/var/lib/grafana"
 
   node-exporter:
     image: ghcr.io/prometheus/node-exporter:v1
@@ -87,7 +87,7 @@ services:
     environment:
       <<: *common_env
     volumes:
-      - /:/host:ro,rslave
+      - "/:/host:ro,rslave"
 
   prometheus:
     image: ghcr.io/prometheus/prometheus:v3
@@ -109,8 +109,8 @@ services:
       <<: *healthcheck_defaults
       test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:9090/-/healthy"]
     volumes:
-      - ${CONFIG_ROOT}/prometheus/data:/prometheus
-      - ${CONFIG_ROOT}/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - "${CONFIG_ROOT}/prometheus/data:/prometheus"
+      - "${CONFIG_ROOT}/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml"
 
   scrutiny:
     image: ghcr.io/analogj/scrutiny:v0-omnibus
@@ -128,10 +128,10 @@ services:
       <<: *healthcheck_defaults
       test: ["CMD", "curl", "-f", "http://127.0.0.1:8080/api/health"]
     volumes:
-      - ${CONFIG_ROOT}/scrutiny/config:/config
-      - ${CONFIG_ROOT}/scrutiny/influxdb:/opt/scrutiny/influxdb
-      - /dev:/dev:ro
-      - /run/udev:/run/udev:ro
+      - "${CONFIG_ROOT}/scrutiny/config:/config"
+      - "${CONFIG_ROOT}/scrutiny/influxdb:/opt/scrutiny/influxdb"
+      - "/dev:/dev:ro"
+      - "/run/udev:/run/udev:ro"
 
   uptime-kuma:
     image: ghcr.io/louislam/uptime-kuma:2
@@ -143,7 +143,7 @@ services:
     environment:
       <<: *common_env
     volumes:
-      - ${CONFIG_ROOT}/uptime-kuma/data:/app/data
+      - "${CONFIG_ROOT}/uptime-kuma/data:/app/data"
 
 networks:
   homelab_network:

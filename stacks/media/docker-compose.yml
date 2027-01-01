@@ -1,7 +1,7 @@
 x-common-env: &common_env
-  PUID: ${PUID}
-  PGID: ${PGID}
-  TZ: ${TZ}
+  PUID: "${PUID}"
+  PGID: "${PGID}"
+  TZ: "${TZ}"
 
 x-common-service: &common_service
   networks:
@@ -18,7 +18,7 @@ x-healthcheck-defaults: &healthcheck_defaults
 
 x-watchtower-auto-update: &auto_update
   com.centurylinklabs.watchtower.enable: "true"
-  com.centurylinklabs.watchtower.cooldown-delay: "24h"
+  com.centurylinklabs.watchtower.cooldown-delay: 24h
 
 x-watchtower-monitor-only: &monitor_updates_only
   com.centurylinklabs.watchtower.enable: "true"
@@ -42,8 +42,8 @@ services:
       <<: *healthcheck_defaults
       test: ["CMD", "curl", "-f", "http://127.0.0.1:6767"]
     volumes:
-      - ${CONFIG_ROOT}/bazarr/config:/config
-      - ${NAS}:${NAS}
+      - "${CONFIG_ROOT}/bazarr/config:/config"
+      - "${NAS}:${NAS}"
 
   bazarr-exporter:
     image: ghcr.io/onedr0p/exportarr:v2
@@ -71,14 +71,14 @@ services:
       <<: *auto_update
     environment:
       <<: *common_env
-      DOCKER_HOST: tcp://docker-proxy-read-only:2375
+      DOCKER_HOST: "tcp://docker-proxy-read-only:2375"
     healthcheck:
       <<: *healthcheck_defaults
       test: ["CMD", "curl", "-f", "http://127.0.0.1:5000"]
     volumes:
-      - ${CONFIG_ROOT}/fileflows/data:/app/Data
-      - ${CONFIG_ROOT}/fileflows/temp:/temp
-      - ${NAS}:${NAS}
+      - "${CONFIG_ROOT}/fileflows/data:/app/Data"
+      - "${CONFIG_ROOT}/fileflows/temp:/temp"
+      - "${NAS}:${NAS}"
 
   jackett:
     image: lscr.io/linuxserver/jackett:latest
@@ -95,7 +95,7 @@ services:
       <<: *healthcheck_defaults
       test: ["CMD", "curl", "-f", "http://127.0.0.1:9117"]
     volumes:
-      - ${CONFIG_ROOT}/jackett/config:/config
+      - "${CONFIG_ROOT}/jackett/config:/config"
 
   jellyfin:
     image: lscr.io/linuxserver/jellyfin:latest
@@ -116,11 +116,11 @@ services:
       test: ["CMD", "curl", "-f", "http://127.0.0.1:8096/health"]
       start_period: 90s
     ports:
-      - ${JELLYFIN_PORT}:8096
+      - "${JELLYFIN_PORT}:8096"
     volumes:
-      - ${CONFIG_ROOT}/jellyfin/config:/config
-      - ${CONFIG_ROOT}/jellyfin/config/index.html:/usr/share/jellyfin/web/index.html
-      - ${NAS}:${NAS}
+      - "${CONFIG_ROOT}/jellyfin/config:/config"
+      - "${CONFIG_ROOT}/jellyfin/config/index.html:/usr/share/jellyfin/web/index.html"
+      - "${NAS}:${NAS}"
 
   jellystat:
     image: ghcr.io/jellystat/jellystat-api-core:2.0
@@ -134,13 +134,13 @@ services:
         condition: service_healthy
     environment:
       <<: *common_env
-      DB_HOST: jellystat-postgres
-      DB_USERNAME: jellystat
-      DB_PASSWORD: jellystat
-      DB_NAME: jellystat
-      JWT_KEY: ${JELLYSTAT_SECRET}
+      DB_HOST: "jellystat-postgres"
+      DB_USERNAME: "jellystat"
+      DB_PASSWORD: "jellystat"
+      DB_NAME: "jellystat"
+      JWT_KEY: "${JELLYSTAT_SECRET}"
     volumes:
-      - ${CONFIG_ROOT}/jellystat/backups:/app/backups
+      - "${CONFIG_ROOT}/jellystat/backups:/app/backups"
 
   jellystat-postgres:
     image: postgres:18
@@ -151,14 +151,14 @@ services:
       <<: *auto_update
     environment:
       <<: *common_env
-      POSTGRES_USER: jellystat
-      POSTGRES_PASSWORD: jellystat
-      POSTGRES_DB: jellystat
+      POSTGRES_USER: "jellystat"
+      POSTGRES_PASSWORD: "jellystat"
+      POSTGRES_DB: "jellystat"
     healthcheck:
       <<: *healthcheck_defaults
       test: ["CMD-SHELL", "pg_isready -U jellystat -d jellystat"]
     volumes:
-      - ${CONFIG_ROOT}/jellystat-postgres:/var/lib/postgresql
+      - "${CONFIG_ROOT}/jellystat-postgres:/var/lib/postgresql"
 
   komga:
     image: ghcr.io/gotson/komga:1.x
@@ -169,16 +169,16 @@ services:
       <<: *monitor_updates_only
     environment:
       <<: *common_env
-      JAVA_TOOL_OPTIONS: -Xmx1g
+      JAVA_TOOL_OPTIONS: "-Xmx1g"
     healthcheck:
       <<: *healthcheck_defaults
       test: ["CMD", "bash", "-c", "exec 5<>/dev/tcp/127.0.0.1/25600"]
       start_period: 90s
     volumes:
-      - ${CONFIG_ROOT}/komga/config:/config
-      - ${CONFIG_ROOT}/komga/data:/data
-      - ${CONFIG_ROOT}/komga/tmp:/tmp
-      - ${NAS}:${NAS}
+      - "${CONFIG_ROOT}/komga/config:/config"
+      - "${CONFIG_ROOT}/komga/data:/data"
+      - "${CONFIG_ROOT}/komga/tmp:/tmp"
+      - "${NAS}:${NAS}"
 
   qbittorrent:
     image: lscr.io/linuxserver/qbittorrent:latest
@@ -189,16 +189,16 @@ services:
       <<: *auto_update
     environment:
       <<: *common_env
-      TORRENTING_PORT: ${QBITTORRENT_PORT}
+      TORRENTING_PORT: "${QBITTORRENT_PORT}"
     healthcheck:
       <<: *healthcheck_defaults
       test: ["CMD", "curl", "-f", "http://127.0.0.1:8080"]
     ports:
-      - ${QBITTORRENT_PORT}:${QBITTORRENT_PORT}
-      - ${QBITTORRENT_PORT}:${QBITTORRENT_PORT}/udp
+      - "${QBITTORRENT_PORT}:${QBITTORRENT_PORT}"
+      - "${QBITTORRENT_PORT}:${QBITTORRENT_PORT}/udp"
     volumes:
-      - ${CONFIG_ROOT}/qbittorrent/config:/config
-      - ${APPS}:${APPS}
+      - "${CONFIG_ROOT}/qbittorrent/config:/config"
+      - "${APPS}:${APPS}"
 
   qbittorrent-exporter:
     image: ghcr.io/martabal/qbittorrent-exporter:latest
@@ -228,7 +228,7 @@ services:
     environment:
       <<: *common_env
     volumes:
-      - ${CONFIG_ROOT}/qbittorrent-cleaner/config:/config
+      - "${CONFIG_ROOT}/qbittorrent-cleaner/config:/config"
 
   radarr:
     image: lscr.io/linuxserver/radarr:latest
@@ -243,9 +243,9 @@ services:
       <<: *healthcheck_defaults
       test: ["CMD", "curl", "-f", "http://127.0.0.1:7878/ping"]
     volumes:
-      - ${CONFIG_ROOT}/radarr/config:/config
-      - ${NAS}:${NAS}
-      - ${APPS}:${APPS}
+      - "${CONFIG_ROOT}/radarr/config:/config"
+      - "${NAS}:${NAS}"
+      - "${APPS}:${APPS}"
 
   radarr-exporter:
     image: ghcr.io/onedr0p/exportarr:v2
@@ -273,12 +273,12 @@ services:
       <<: *auto_update
     environment:
       <<: *common_env
-      LOG_LEVEL: debug
+      LOG_LEVEL: "debug"
     healthcheck:
       <<: *healthcheck_defaults
       test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:5055"]
     volumes:
-      - ${CONFIG_ROOT}/seerr/config:/app/config
+      - "${CONFIG_ROOT}/seerr/config:/app/config"
 
   sonarr:
     image: lscr.io/linuxserver/sonarr:latest
@@ -293,9 +293,9 @@ services:
       <<: *healthcheck_defaults
       test: ["CMD", "curl", "-f", "http://127.0.0.1:8989/ping"]
     volumes:
-      - ${CONFIG_ROOT}/sonarr/config:/config
-      - ${NAS}:${NAS}
-      - ${APPS}:${APPS}
+      - "${CONFIG_ROOT}/sonarr/config:/config"
+      - "${NAS}:${NAS}"
+      - "${APPS}:${APPS}"
 
   sonarr-exporter:
     image: ghcr.io/onedr0p/exportarr:v2

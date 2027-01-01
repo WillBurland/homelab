@@ -1,7 +1,7 @@
 x-common-env: &common_env
-  PUID: ${PUID}
-  PGID: ${PGID}
-  TZ: ${TZ}
+  PUID: "${PUID}"
+  PGID: "${PGID}"
+  TZ: "${TZ}"
 
 x-common-service: &common_service
   networks:
@@ -18,7 +18,7 @@ x-healthcheck-defaults: &healthcheck_defaults
 
 x-watchtower-auto-update: &auto_update
   com.centurylinklabs.watchtower.enable: "true"
-  com.centurylinklabs.watchtower.cooldown-delay: "24h"
+  com.centurylinklabs.watchtower.cooldown-delay: 24h
 
 x-watchtower-monitor-only: &monitor_updates_only
   com.centurylinklabs.watchtower.enable: "true"
@@ -42,7 +42,7 @@ services:
     environment:
       <<: *common_env
     volumes:
-      - ${CONFIG_ROOT}/cloudbeaver:/opt/cloudbeaver/workspace
+      - "${CONFIG_ROOT}/cloudbeaver:/opt/cloudbeaver/workspace"
 
   forgejo:
     image: codeberg.org/forgejo/forgejo:17
@@ -56,22 +56,22 @@ services:
         condition: service_healthy
     environment:
       <<: *common_env
-      USER_UID: ${PUID}
-      USER_GID: ${PGID}
-      FORGEJO__database__DB_TYPE: postgres
-      FORGEJO__database__HOST: forgejo-postgres:5432
-      FORGEJO__database__NAME: forgejo
-      FORGEJO__database__USER: forgejo
-      FORGEJO__database__PASSWD: forgejo
+      USER_UID: "${PUID}"
+      USER_GID: "${PGID}"
+      FORGEJO__database__DB_TYPE: "postgres"
+      FORGEJO__database__HOST: "forgejo-postgres:5432"
+      FORGEJO__database__NAME: "forgejo"
+      FORGEJO__database__USER: "forgejo"
+      FORGEJO__database__PASSWD: "forgejo"
     healthcheck:
       <<: *healthcheck_defaults
       test: ["CMD", "curl", "-f", "http://127.0.0.1:3000/api/healthz"]
       start_period: 60s
     ports:
-      - ${FORGEJO_PORT}:22
+      - "${FORGEJO_PORT}:22"
     volumes:
-      - ${CONFIG_ROOT}/forgejo/data:/data
-      - /etc/localtime:/etc/localtime:ro
+      - "${CONFIG_ROOT}/forgejo/data:/data"
+      - "/etc/localtime:/etc/localtime:ro"
 
   forgejo-postgres:
     image: postgres:14
@@ -82,14 +82,14 @@ services:
       <<: *pinned_version
     environment:
       <<: *common_env
-      POSTGRES_USER: forgejo
-      POSTGRES_PASSWORD: forgejo
-      POSTGRES_DB: forgejo
+      POSTGRES_USER: "forgejo"
+      POSTGRES_PASSWORD: "forgejo"
+      POSTGRES_DB: "forgejo"
     healthcheck:
       <<: *healthcheck_defaults
       test: ["CMD-SHELL", "pg_isready -U forgejo -d forgejo"]
     volumes:
-      - ${CONFIG_ROOT}/forgejo-postgres/data:/var/lib/postgresql/data
+      - "${CONFIG_ROOT}/forgejo-postgres/data:/var/lib/postgresql/data"
 
   personal-db:
     image: postgres:19
@@ -100,14 +100,14 @@ services:
       <<: *auto_update
     environment:
       <<: *common_env
-      POSTGRES_USER: ${PERSONAL_DB_USER}
-      POSTGRES_PASSWORD: ${PERSONAL_DB_PASSWORD}
-      POSTGRES_DB: ${PERSONAL_DB_NAME}
+      POSTGRES_USER: "${PERSONAL_DB_USER}"
+      POSTGRES_PASSWORD: "${PERSONAL_DB_PASSWORD}"
+      POSTGRES_DB: "${PERSONAL_DB_NAME}"
     healthcheck:
       <<: *healthcheck_defaults
       test: ["CMD-SHELL", "pg_isready -U ${PERSONAL_DB_USER} -d ${PERSONAL_DB_NAME}"]
     volumes:
-      - ${CONFIG_ROOT}/personal-db:/var/lib/postgresql
+      - "${CONFIG_ROOT}/personal-db:/var/lib/postgresql"
 
   personal-db-exporter:
     image: ghcr.io/prometheus-community/postgres-exporter:v0

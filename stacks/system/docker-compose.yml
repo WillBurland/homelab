@@ -1,7 +1,7 @@
 x-common-env: &common_env
-  PUID: ${PUID}
-  PGID: ${PGID}
-  TZ: ${TZ}
+  PUID: "${PUID}"
+  PGID: "${PGID}"
+  TZ: "${TZ}"
 
 x-common-service: &common_service
   networks:
@@ -18,7 +18,7 @@ x-healthcheck-defaults: &healthcheck_defaults
 
 x-watchtower-auto-update: &auto_update
   com.centurylinklabs.watchtower.enable: "true"
-  com.centurylinklabs.watchtower.cooldown-delay: "24h"
+  com.centurylinklabs.watchtower.cooldown-delay: 24h
 
 x-watchtower-monitor-only: &monitor_updates_only
   com.centurylinklabs.watchtower.enable: "true"
@@ -45,7 +45,7 @@ services:
       <<: *healthcheck_defaults
       test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:2375/_ping"]
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
 
   docker-proxy-read-only:
     image: ghcr.io/tecnativa/docker-socket-proxy:latest
@@ -62,7 +62,7 @@ services:
       <<: *healthcheck_defaults
       test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:2375/_ping"]
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
 
   pacoloco:
     image: ghcr.io/anatol/pacoloco:latest
@@ -78,10 +78,10 @@ services:
       <<: *healthcheck_defaults
       test: ["CMD", "nc", "-z", "127.0.0.1", "9129"]
     ports:
-      - ${PACOLOCO_PORT}:9129
+      - "${PACOLOCO_PORT}:9129"
     volumes:
-      - ${CONFIG_ROOT}/pacoloco/cache:/var/cache/pacoloco
-      - ${CONFIG_ROOT}/pacoloco/config/pacoloco.yaml:/etc/pacoloco.yaml
+      - "${CONFIG_ROOT}/pacoloco/cache:/var/cache/pacoloco"
+      - "${CONFIG_ROOT}/pacoloco/config/pacoloco.yaml:/etc/pacoloco.yaml"
 
   watchtower:
     image: ghcr.io/nicholas-fedor/watchtower:1
@@ -99,9 +99,9 @@ services:
       WATCHTOWER_NOTIFICATION_URL: "discord://${WATCHTOWER_DISCORD_WEBHOOK}"
       WATCHTOWER_NOTIFICATIONS_LEVEL: "error"
       WATCHTOWER_HTTP_API_METRICS: "true"
-      WATCHTOWER_HTTP_API_TOKEN: ${WATCHTOWER_METRICS_TOKEN}
+      WATCHTOWER_HTTP_API_TOKEN: "${WATCHTOWER_METRICS_TOKEN}"
       WATCHTOWER_NOTIFICATION_REPORT: "true"
-      DOCKER_HOST: tcp://docker-proxy-read-write:2375
+      DOCKER_HOST: "tcp://docker-proxy-read-write:2375"
 
 networks:
   homelab_network:

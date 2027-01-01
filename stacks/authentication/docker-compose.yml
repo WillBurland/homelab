@@ -1,7 +1,7 @@
 x-common-env: &common_env
-  PUID: ${PUID}
-  PGID: ${PGID}
-  TZ: ${TZ}
+  PUID: "${PUID}"
+  PGID: "${PGID}"
+  TZ: "${TZ}"
 
 x-common-service: &common_service
   networks:
@@ -18,7 +18,7 @@ x-healthcheck-defaults: &healthcheck_defaults
 
 x-watchtower-auto-update: &auto_update
   com.centurylinklabs.watchtower.enable: "true"
-  com.centurylinklabs.watchtower.cooldown-delay: "24h"
+  com.centurylinklabs.watchtower.cooldown-delay: 24h
 
 x-watchtower-monitor-only: &monitor_updates_only
   com.centurylinklabs.watchtower.enable: "true"
@@ -36,21 +36,21 @@ services:
     <<: *common_service
     labels:
       <<: *pinned_version
-    command: server
+    command: ["server"]
     depends_on:
       authentik-postgresql:
         condition: service_healthy
     environment:
       <<: *common_env
-      AUTHENTIK_POSTGRESQL__HOST: authentik-postgresql
-      AUTHENTIK_POSTGRESQL__NAME: authentik
-      AUTHENTIK_POSTGRESQL__PASSWORD: authentik
-      AUTHENTIK_POSTGRESQL__USER: authentik
-      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY}
+      AUTHENTIK_POSTGRESQL__HOST: "authentik-postgresql"
+      AUTHENTIK_POSTGRESQL__NAME: "authentik"
+      AUTHENTIK_POSTGRESQL__PASSWORD: "authentik"
+      AUTHENTIK_POSTGRESQL__USER: "authentik"
+      AUTHENTIK_SECRET_KEY: "${AUTHENTIK_SECRET_KEY}"
     shm_size: 512mb
     volumes:
-      - ${CONFIG_ROOT}/authentik-server/data:/data
-      - ${CONFIG_ROOT}/authentik-server/custom-templates:/templates
+      - "${CONFIG_ROOT}/authentik-server/data:/data"
+      - "${CONFIG_ROOT}/authentik-server/custom-templates:/templates"
 
   authentik-worker:
     image: ghcr.io/goauthentik/server:2026.11
@@ -59,23 +59,23 @@ services:
     <<: *common_service
     labels:
       <<: *pinned_version
-    command: worker
+    command: ["worker"]
     user: root
     depends_on:
       authentik-postgresql:
         condition: service_healthy
     environment:
       <<: *common_env
-      AUTHENTIK_POSTGRESQL__HOST: authentik-postgresql
-      AUTHENTIK_POSTGRESQL__NAME: authentik
-      AUTHENTIK_POSTGRESQL__PASSWORD: authentik
-      AUTHENTIK_POSTGRESQL__USER: authentik
-      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY:?secret key required}
+      AUTHENTIK_POSTGRESQL__HOST: "authentik-postgresql"
+      AUTHENTIK_POSTGRESQL__NAME: "authentik"
+      AUTHENTIK_POSTGRESQL__PASSWORD: "authentik"
+      AUTHENTIK_POSTGRESQL__USER: "authentik"
+      AUTHENTIK_SECRET_KEY: "${AUTHENTIK_SECRET_KEY:?secret key required}"
     shm_size: 512mb
     volumes:
-      - ${CONFIG_ROOT}/authentik-worker/data:/data
-      - ${CONFIG_ROOT}/authentik-worker/certs:/certs
-      - ${CONFIG_ROOT}/authentik-worker/custom-templates:/templates
+      - "${CONFIG_ROOT}/authentik-worker/data:/data"
+      - "${CONFIG_ROOT}/authentik-worker/certs:/certs"
+      - "${CONFIG_ROOT}/authentik-worker/custom-templates:/templates"
 
   authentik-postgresql:
     image: docker.io/library/postgres:16-alpine
@@ -86,14 +86,14 @@ services:
       <<: *pinned_version
     environment:
       <<: *common_env
-      POSTGRES_DB: authentik
-      POSTGRES_PASSWORD: authentik
-      POSTGRES_USER: authentik
+      POSTGRES_DB: "authentik"
+      POSTGRES_PASSWORD: "authentik"
+      POSTGRES_USER: "authentik"
     healthcheck:
       <<: *healthcheck_defaults
       test: ["CMD-SHELL", "pg_isready -U authentik -d authentik"]
     volumes:
-      - ${CONFIG_ROOT}/authentik-postgres/data:/var/lib/postgresql/data
+      - "${CONFIG_ROOT}/authentik-postgres/data:/var/lib/postgresql/data"
 
   vaultwarden:
     image: vaultwarden/server:1.37.4
@@ -105,7 +105,7 @@ services:
     environment:
       <<: *common_env
     volumes:
-      - ${CONFIG_ROOT}/vaultwarden/data:/data
+      - "${CONFIG_ROOT}/vaultwarden/data:/data"
 
 networks:
   homelab_network:

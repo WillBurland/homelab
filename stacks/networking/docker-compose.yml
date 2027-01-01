@@ -1,7 +1,7 @@
 x-common-env: &common_env
-  PUID: ${PUID}
-  PGID: ${PGID}
-  TZ: ${TZ}
+  PUID: "${PUID}"
+  PGID: "${PGID}"
+  TZ: "${TZ}"
 
 x-common-service: &common_service
   networks:
@@ -18,7 +18,7 @@ x-healthcheck-defaults: &healthcheck_defaults
 
 x-watchtower-auto-update: &auto_update
   com.centurylinklabs.watchtower.enable: "true"
-  com.centurylinklabs.watchtower.cooldown-delay: "24h"
+  com.centurylinklabs.watchtower.cooldown-delay: 24h
 
 x-watchtower-monitor-only: &monitor_updates_only
   com.centurylinklabs.watchtower.enable: "true"
@@ -36,13 +36,10 @@ services:
     <<: *common_service
     labels:
       <<: *auto_update
-    command:
-      - "tunnel"
-      - "--protocol=http2"
-      - "run"
+    command: ["tunnel", "--protocol=http2", "run"]
     environment:
       <<: *common_env
-      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+      TUNNEL_TOKEN: "${CLOUDFLARE_TUNNEL_TOKEN}"
       TUNNEL_METRICS: "0.0.0.0:60123"
     healthcheck:
       <<: *healthcheck_defaults
@@ -57,15 +54,15 @@ services:
       <<: *auto_update
     environment:
       <<: *common_env
-      LOG_LEVEL: info
+      LOG_LEVEL: "info"
       LOG_HTML: false
-      CAPTCHA_SOLVER: none
+      CAPTCHA_SOLVER: "none"
     healthcheck:
       <<: *healthcheck_defaults
       test: ["CMD", "curl", "-f", "http://127.0.0.1:8191/health"]
       start_period: 60s
     volumes:
-      - ${CONFIG_ROOT}/flaresolverr/config:/config
+      - "${CONFIG_ROOT}/flaresolverr/config:/config"
 
   nginx-proxy-manager:
     image: jc21/nginx-proxy-manager:2
@@ -81,12 +78,12 @@ services:
       <<: *healthcheck_defaults
       test: ["CMD", "/usr/bin/check-health"]
     ports:
-      - ${NGINX_PORT_HTTP}:80
-      - ${NGINX_PORT_HTTPS}:443
-      - ${NGINX_PORT_UI}:81
+      - "${NGINX_PORT_HTTP}:80"
+      - "${NGINX_PORT_HTTPS}:443"
+      - "${NGINX_PORT_UI}:81"
     volumes:
-      - ${CONFIG_ROOT}/nginx-proxy-manager/data:/data
-      - ${CONFIG_ROOT}/nginx-proxy-manager/letsencrypt:/etc/letsencrypt
+      - "${CONFIG_ROOT}/nginx-proxy-manager/data:/data"
+      - "${CONFIG_ROOT}/nginx-proxy-manager/letsencrypt:/etc/letsencrypt"
 
   pihole:
     image: pihole/pihole:2026.12.0
@@ -99,10 +96,10 @@ services:
       <<: *common_env
       FTLCONF_webserver_api_app_sudo: true
     ports:
-      - ${PIHOLE_PORT_DNS}:53
-      - ${PIHOLE_PORT_DNS}:53/udp
+      - "${PIHOLE_PORT_DNS}:53"
+      - "${PIHOLE_PORT_DNS}:53/udp"
     volumes:
-      - ${CONFIG_ROOT}/pihole/data:/etc/pihole
+      - "${CONFIG_ROOT}/pihole/data:/etc/pihole"
 
   pihole-exporter:
     image: ekofr/pihole-exporter:latest
@@ -133,18 +130,18 @@ services:
       - NET_ADMIN
     environment:
       <<: *common_env
-      TS_AUTHKEY: ${TAILSCALE_AUTHKEY}
-      TS_HOSTNAME: ${SERVER_HOSTNAME}
-      TS_ROUTES: 192.168.0.0/24
-      TS_STATE_DIR: /var/lib/tailscale
+      TS_AUTHKEY: "${TAILSCALE_AUTHKEY}"
+      TS_HOSTNAME: "${SERVER_HOSTNAME}"
+      TS_ROUTES: "192.168.0.0/24"
+      TS_STATE_DIR: "/var/lib/tailscale"
       TS_ENABLE_METRICS: "true"
       TS_LOCAL_ADDR_PORT: "0.0.0.0:9000"
     healthcheck:
       <<: *healthcheck_defaults
       test: ["CMD", "tailscale", "status"]
     volumes:
-      - ${CONFIG_ROOT}/tailscale/data:/var/lib/tailscale
-      - /dev/net/tun:/dev/net/tun
+      - "${CONFIG_ROOT}/tailscale/data:/var/lib/tailscale"
+      - "/dev/net/tun:/dev/net/tun"
 
 networks:
   homelab_network:
