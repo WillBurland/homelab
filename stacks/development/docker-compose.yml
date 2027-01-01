@@ -29,10 +29,25 @@ x-watchtower-pinned: &pinned_version
 
 name: homelab-development
 services:
+  cloudbeaver:
+    image: dbeaver/cloudbeaver:latest
+    container_name: cloudbeaver
+    mac_address: "0E:01:01:00:00:00"
+    <<: *common_service
+    labels:
+      <<: *auto_update
+    depends_on:
+      personal-db:
+        condition: service_healthy
+    environment:
+      <<: *common_env
+    volumes:
+      - ${CONFIG_ROOT}/cloudbeaver:/opt/cloudbeaver/workspace
+
   forgejo:
     image: codeberg.org/forgejo/forgejo:17
     container_name: forgejo
-    mac_address: "0E:01:01:00:00:00"
+    mac_address: "0E:02:01:00:00:00"
     <<: *common_service
     labels:
       <<: *pinned_version
@@ -61,7 +76,7 @@ services:
   forgejo-postgres:
     image: postgres:14
     container_name: forgejo-postgres
-    mac_address: "0E:01:02:00:00:00"
+    mac_address: "0E:02:02:00:00:00"
     <<: *common_service
     labels:
       <<: *pinned_version
@@ -75,6 +90,24 @@ services:
       test: ["CMD-SHELL", "pg_isready -U forgejo -d forgejo"]
     volumes:
       - ${CONFIG_ROOT}/forgejo-postgres/data:/var/lib/postgresql/data
+
+  personal-db:
+    image: postgres:19
+    container_name: personal-db
+    mac_address: "0E:03:01:00:00:00"
+    <<: *common_service
+    labels:
+      <<: *auto_update
+    environment:
+      <<: *common_env
+      POSTGRES_USER: ${PERSONAL_DB_USER}
+      POSTGRES_PASSWORD: ${PERSONAL_DB_PASSWORD}
+      POSTGRES_DB: ${PERSONAL_DB_NAME}
+    healthcheck:
+      <<: *healthcheck_defaults
+      test: ["CMD-SHELL", "pg_isready -U ${PERSONAL_DB_USER} -d ${PERSONAL_DB_NAME}"]
+    volumes:
+      - ${CONFIG_ROOT}/personal-db:/var/lib/postgresql
 
 networks:
   homelab_network:
