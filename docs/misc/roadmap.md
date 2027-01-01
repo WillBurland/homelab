@@ -12,6 +12,7 @@
 - [ ] **CONFIG** - Separate/restrict Docker networks.
 - [ ] **DEPLOY** - Automated major release RSS notifications.
 - [ ] **DEPLOY** - Home Assistant.
+- [ ] **RESEARCH** - Fail2Ban.
 
 ## Done
 

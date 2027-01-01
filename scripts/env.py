@@ -23,6 +23,7 @@ Usage:
 
 Exit code is 1 if any problems are found.
 """
+
 import argparse
 import os
 import re
@@ -30,11 +31,18 @@ import sys
 import tempfile
 from pathlib import Path
 
+import output
+
 ROOT = Path(__file__).resolve().parent.parent
 STACKS_DIR = ROOT / "stacks"
 GLOBAL_ENV = ROOT / ".env.global"
 
-COMPOSE_NAMES = ("docker-compose.yml", "docker-compose.yaml", "compose.yml", "compose.yaml")
+COMPOSE_NAMES = (
+    "docker-compose.yml",
+    "docker-compose.yaml",
+    "compose.yml",
+    "compose.yaml",
+)
 ENV_NAME = ".env"
 STACK_ENV_NAME = ".env.stack"
 
@@ -42,11 +50,22 @@ STACK_ENV_NAME = ".env.stack"
 # never reported as UNDEFINED. Explicit names, so a typo in a secret's
 # name still gets caught.
 EXTERNAL_VARS = {
-    "ZEROBYTE_SECRET", "AUTHENTIK_SECRET_KEY", "GRAFANA_AUTH_SECRET",
+    "AUTHENTIK_SECRET_KEY",
+    "BAZARR_API_KEY",
+    "CLOUDFLARE_TUNNEL_TOKEN",
+    "GRAFANA_AUTH_SECRET",
     "JELLYSTAT_SECRET",
-    "BAZARR_API_KEY", "QBITTORRENT_API_KEY", "RADARR_API_KEY", "SONARR_API_KEY",
-    "CLOUDFLARE_TUNNEL_TOKEN", "PIHOLE_PASSWORD", "TAILSCALE_AUTHKEY",
-    "WATCHTOWER_DISCORD_WEBHOOK", "WATCHTOWER_METRICS_TOKEN",
+    "PERSONAL_DB_NAME",
+    "PERSONAL_DB_PASSWORD",
+    "PERSONAL_DB_USER",
+    "PIHOLE_PASSWORD",
+    "QBITTORRENT_API_KEY",
+    "RADARR_API_KEY",
+    "SONARR_API_KEY",
+    "TAILSCALE_AUTHKEY",
+    "WATCHTOWER_DISCORD_WEBHOOK",
+    "WATCHTOWER_METRICS_TOKEN",
+    "ZEROBYTE_SECRET",
 }
 
 HEADER = [
@@ -63,14 +82,8 @@ ANY_REF = re.compile(r"\$\{(" + NAME + r")|\$(" + NAME + r")")
 ENV_LINE = re.compile(r"^\s*(?:export\s+)?(" + NAME + r")\s*=(.*)$")
 SKIP_LINE = re.compile(r"^\s*(#|$)")
 
-USE_COLOR = sys.stdout.isatty()
-
-
-def c(text, code):
-    return f"\033[{code}m{text}\033[0m" if USE_COLOR else text
-
-
 # ---------------------------------------------------------------- parsing
+
 
 def strip_comment(line):
     if line.lstrip().startswith("#"):
@@ -136,6 +149,7 @@ def body_lines(path):
 
 # ------------------------------------------------------------------ build
 
+
 def build_stack(d, global_lines):
     """Regenerate d/.env. Returns 'updated', 'unchanged' or None (no source)."""
     source = d / STACK_ENV_NAME
@@ -163,6 +177,7 @@ def build_stack(d, global_lines):
 
 
 # ------------------------------------------------------------------ check
+
 
 def check_stack(d, verbose, global_keys, stack_declared):
     """Return (undefined, unused, optional_only, has_env_file, compose) or None."""
@@ -201,13 +216,25 @@ def check_stack(d, verbose, global_keys, stack_declared):
 
 # ------------------------------------------------------------------- main
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("stacks", nargs="*", help="only these stacks (default: all)")
-    ap.add_argument("-v", "--verbose", action="store_true", help="also list vars that rely on a default value")
-    ap.add_argument("--no-build", action="store_true", help="skip regenerating .env files")
-    ap.add_argument("--no-check", action="store_true", help="skip the unused/undefined check")
-    args = ap.parse_args()
+    ap.add_argument(
+        "-v",
+        "--verbose",
+        action="store_true",
+        help="also list vars that rely on a default value",
+    )
+    ap.add_argument(
+        "--no-build", action="store_true", help="skip regenerating .env files"
+    )
+    ap.add_argument(
+        "--no-check", action="store_true", help="skip the unused/undefined check"
+    )
+    args = ap.parse_args(argv)
 
     if not STACKS_DIR.is_dir():
         sys.exit(f"not a directory: {STACKS_DIR}")
@@ -231,52 +258,61 @@ def main():
         if find_compose(d) is None and not (d / STACK_ENV_NAME).is_file():
             continue
 
-        print(c(f"== {d.name} ==", "1"))
+        output.header(d.name)
 
         stack_declared, _ = parse_env(d / STACK_ENV_NAME)
 
         if not args.no_build:
             status = build_stack(d, global_lines)
             if status is None:
-                print(c(f"  no {STACK_ENV_NAME}, {ENV_NAME} left as is", "33"))
+                output.warn(f"no {STACK_ENV_NAME}, {ENV_NAME} left as is")
             else:
-                print(c(f"  {ENV_NAME} {status}", "36" if status == "updated" else "2"))
+                code = output.CYAN if status == "updated" else output.DIM
+                output.line(f"{ENV_NAME} {status}", code)
             dupes = sorted(set(stack_declared) & global_keys)
             if dupes:
-                print(c(f"  note: {STACK_ENV_NAME} redefines global var(s): {', '.join(dupes)}", "33"))
+                output.warn(
+                    f"note: {STACK_ENV_NAME} redefines global var(s): {', '.join(dupes)}"
+                )
 
         if not args.no_check:
             result = check_stack(d, args.verbose, global_keys, stack_declared)
             if result is None:
-                print(c("  no compose file, nothing to check", "33"))
+                output.warn("no compose file, nothing to check")
             else:
                 undefined, unused, optional_only, has_env_file, compose = result
                 total += len(undefined) + len(unused)
 
                 if not (d / ENV_NAME).is_file():
-                    print(c(f"  (no {ENV_NAME} found)", "33"))
+                    output.warn(f"(no {ENV_NAME} found)")
                 if has_env_file:
-                    print(c("  note: compose uses env_file, so 'unused' results may be false positives", "33"))
+                    output.warn(
+                        "note: compose uses env_file, so 'unused' results may be false positives"
+                    )
                 if undefined:
-                    print(c(f"  UNDEFINED (used in {compose.name}, missing from {ENV_NAME}):", "31"))
+                    output.error(
+                        f"UNDEFINED (used in {compose.name}, missing from {ENV_NAME}):"
+                    )
                     for name, ln in undefined:
-                        print(f"    {name:<32} {compose.name}:{ln}")
+                        output.item(f"{name:<32} {compose.name}:{ln}")
                 if unused:
-                    print(c("  UNUSED (never referenced by compose, remove from its source):", "33"))
+                    output.warn(
+                        "UNUSED (never referenced by compose, remove from its source):"
+                    )
                     for name, origin in unused:
-                        print(f"    {name:<32} {origin}")
+                        output.item(f"{name:<32} {origin}")
                 if args.verbose and optional_only:
-                    print(c("  using a default (not declared, not a problem):", "36"))
+                    output.info("using a default (not declared, not a problem):")
                     for name, ln in optional_only:
-                        print(f"    {name:<32} {compose.name}:{ln}")
+                        output.item(f"{name:<32} {compose.name}:{ln}")
                 if not (undefined or unused):
-                    print(c("  ok", "32"))
-        print()
+                    output.ok()
 
     if not args.no_check:
-        print(c(f"{total} problem(s) found", "31" if total else "32"))
-        sys.exit(1 if total else 0)
+        output.summary(total)
+        return 1 if total else 0
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

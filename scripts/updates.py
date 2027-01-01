@@ -1,6 +1,6 @@
 """Report new major image versions for services in a tree of compose files.
 
-Usage (from the repo root): python scripts/update-check.py [--verbose]
+Usage (from the repo root): python scripts/updates.py [--verbose]
 Requires: python-yaml python-requests
 """
 
@@ -11,6 +11,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+import output
 import requests
 import yaml
 
@@ -29,9 +30,7 @@ FOLLOWS = {
 }
 
 VERSION_RE = re.compile(r"^(v?)(\d+(?:\.\d+)*)([-_].+|\.x)?$")
-VAR_RE = re.compile(
-    r"\$(?:(\$)|\{(\w+)(?:(:?[-?])([^}]*))?\}|([A-Za-z_]\w*))"
-)
+VAR_RE = re.compile(r"\$(?:(\$)|\{(\w+)(?:(:?[-?])([^}]*))?\}|([A-Za-z_]\w*))")
 
 
 def load_env(root: Path, directory: Path) -> dict:
@@ -195,10 +194,6 @@ class Registry:
         return tags
 
 
-def log(message: str):
-    print(message, file=sys.stderr, flush=True)
-
-
 def find_newer(registry: str, repo: str, tag: str) -> list:
     """Return the newer major tags for one image."""
     client = Registry(registry, repo)
@@ -234,7 +229,7 @@ def find_services(root: Path):
         try:
             data = yaml.safe_load(file.read_text())
         except yaml.YAMLError as e:
-            print(f"warning: could not parse {file}: {e}", file=sys.stderr)
+            log(f"warning: could not parse {file}: {e}")
             continue
         if not isinstance(data, dict) or not isinstance(data.get("services"), dict):
             continue
@@ -260,7 +255,9 @@ def fetch_all(keys: set) -> dict:
                 fetched[key] = e
                 outcome = "failed"
             elapsed = time.monotonic() - start
-            log(f"[{done}/{len(keys)}] {registry}/{repo}:{tag} {outcome} ({elapsed:.0f}s)")
+            log(
+                f"[{done}/{len(keys)}] {registry}/{repo}:{tag} {outcome} ({elapsed:.0f}s)"
+            )
     return fetched
 
 
@@ -309,19 +306,24 @@ def print_table(heading: str, services: list, followers: dict, verbose: bool):
         return
     rows = [describe(s, verbose) for s in services]
     widths = [max(len(row[i]) for row in rows) for i in range(4)]
-    print(f"\n{heading} ({len(rows)})")
+    output.header(f"{heading} ({len(rows)})")
     for service, row in zip(services, rows):
         cells = "   ".join(cell.ljust(width) for cell, width in zip(row, widths))
-        print(f"  {cells}".rstrip())
+        output.line(cells.rstrip())
         for f in followers.get(service["name"], []):
             latest = f", latest is {f['newer'][-1]}" if f["newer"] else ""
-            print(f"    check requirements for {f['name']} (on {f['tag']}{latest})")
+            output.item(
+                output.color(
+                    f"check requirements for {f['name']} (on {f['tag']}{latest})",
+                    output.YELLOW,
+                )
+            )
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("-v", "--verbose", action="store_true")
-    verbose = parser.parse_args().verbose
+    verbose = parser.parse_args(argv).verbose
     checked, skipped, errors = check(Path(__file__).resolve().parent.parent)
 
     names = {s["name"] for s in checked}
@@ -340,17 +342,20 @@ def main():
     print_table("Major updates", major, followers, verbose)
     print_table("Newer releases", dated, followers, verbose)
     if not updates:
-        print("\nNo new versions.")
+        print()
+        output.ok("No new versions.")
     if errors:
-        print(f"\nCould not check ({len(errors)})")
+        output.header(f"Could not check ({len(errors)})")
         for s in errors:
-            print(f"  {s['name']} ({s['file']}): {s['error']}")
+            output.error(f"{s['name']} ({s['file']}): {s['error']}")
 
     followed = [s for group in followers.values() for s in group]
     if not verbose:
-        print(f"\n{len(current)} up to date, {len(followed)} following their app, "
-              f"{len(skipped)} skipped (--verbose to list)")
-        return
+        print(
+            f"\n{len(current)} up to date, {len(followed)} following their app, "
+            f"{len(skipped)} skipped (--verbose to list)"
+        )
+        return 0
     lists = {
         "Up to date": [f"{s['name']}: {s['tag']}" for s in current],
         "Following their app": [
@@ -360,10 +365,11 @@ def main():
     }
     for heading, lines in lists.items():
         if lines:
-            print(f"\n{heading} ({len(lines)})")
-            for line in lines:
-                print(f"  {line}")
+            output.header(f"{heading} ({len(lines)})")
+            for text in lines:
+                output.line(text)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

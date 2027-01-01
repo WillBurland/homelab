@@ -1,9 +1,11 @@
-#!/usr/bin/env python3
+"""Validate the mac_address scheme in every docker-compose.yml."""
 
+import argparse
 import sys
-from pathlib import Path
 from collections import defaultdict
+from pathlib import Path
 
+import output
 import yaml
 
 STACK_PREFIXES = {
@@ -26,13 +28,13 @@ def check_compose(path):
     addresses = {}
     services = {}
 
-    print(f"\nChecking: {path}")
+    output.header(path.parent.name)
 
     try:
         with path.open() as f:
             compose = yaml.safe_load(f)
-    except Exception as e:
-        print(f"  ERROR: Failed to parse YAML: {e}")
+    except (OSError, yaml.YAMLError) as e:
+        output.error(f"Failed to parse YAML: {e}")
         return 1
 
     if not isinstance(compose, dict):
@@ -68,10 +70,7 @@ def check_compose(path):
         parts = mac.split(":")
 
         if len(parts) != 6 or any(
-            len(p) != 2 or not all(
-                c in "0123456789ABCDEF" for c in p
-            )
-            for p in parts
+            len(p) != 2 or not all(c in "0123456789ABCDEF" for c in p) for p in parts
         ):
             errors.append(
                 f"Invalid MAC format: {name}\n"
@@ -80,9 +79,7 @@ def check_compose(path):
             )
             continue
 
-        aa, bb, cc, dd, ee, ff = (
-            int(p, 16) for p in parts
-        )
+        aa, bb, cc, dd, ee, ff = (int(p, 16) for p in parts)
 
         if expected_aa is not None and aa != expected_aa:
             errors.append(
@@ -112,9 +109,7 @@ def check_compose(path):
     expected_ids = list(range(1, len(service_ids) + 1))
 
     if service_ids != expected_ids:
-        for actual, expected in zip(
-            service_ids, expected_ids
-        ):
+        for actual, expected in zip(service_ids, expected_ids):
             if actual != expected:
                 for name, (aa, bb, cc, dd, mac) in services.items():
                     if bb == actual:
@@ -174,39 +169,38 @@ def check_compose(path):
                         f"{format_mac(aa, bb, cc, expected_dd)}"
                     )
 
-    if errors:
-        for error in errors:
-            print(f"  ERROR: {error.replace(chr(10), chr(10) + '  ')}")
-    else:
-        print(f"  OK: {len(services)} MAC addresses validated.")
+    for error in errors:
+        first, *details = error.split("\n")
+        output.error(first)
+        for detail in details:
+            output.item(detail.strip())
+    if not errors:
+        output.ok(f"ok ({len(services)} MAC addresses)")
 
     return len(errors)
 
 
-def main():
-    root = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
-
-    files = sorted(
-        p for p in root.rglob("*")
-        if p.is_file() and p.name == "docker-compose.yml"
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument(
+        "root",
+        nargs="?",
+        type=Path,
+        default=Path(__file__).resolve().parent.parent,
+        help="folder to search (default: repo root)",
     )
+    root = ap.parse_args(argv).root
+
+    files = sorted(p for p in root.rglob("docker-compose.yml") if p.is_file())
 
     if not files:
-        print("No Compose files found.")
-        sys.exit(1)
+        output.error("No Compose files found.")
+        return 1
 
-    total_errors = 0
-
-    for path in files:
-        total_errors += check_compose(path)
-
-    print(
-        f"\nFinished: {len(files)} files checked, "
-        f"{total_errors} errors found."
-    )
-
-    sys.exit(1 if total_errors else 0)
+    total = sum(check_compose(path) for path in files)
+    output.summary(total)
+    return 1 if total else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
