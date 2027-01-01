@@ -110,7 +110,9 @@ services:
         condition: service_healthy
     environment:
       <<: *common_env
-      DATA_SOURCE_NAME: "postgresql://immich:immich@immich-postgres:5432/immich?sslmode=disable"
+      DATA_SOURCE_URI: "immich-postgres:5432/immich?sslmode=disable"
+      DATA_SOURCE_USER: "immich
+      DATA_SOURCE_PASS: "immich
 
   immich-redis:
     image: docker.io/valkey/valkey:9@sha256:3acc0687f2a2e1091fae6450d7842dd658c941338cf0a873ddd9e14b9e4ea4dd

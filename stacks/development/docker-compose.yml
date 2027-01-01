@@ -109,6 +109,22 @@ services:
     volumes:
       - ${CONFIG_ROOT}/personal-db:/var/lib/postgresql
 
+  personal-db-exporter:
+    image: ghcr.io/prometheus-community/postgres-exporter:v0
+    container_name: personal-db-exporter
+    mac_address: "0E:03:01:01:00:00"
+    <<: *common_service
+    labels:
+      <<: *auto_update
+    depends_on:
+      personal-db:
+        condition: service_healthy
+    environment:
+      <<: *common_env
+      DATA_SOURCE_URI: "personal-db:5432/${PERSONAL_DB_NAME}?sslmode=disable"
+      DATA_SOURCE_USER: "${PERSONAL_DB_USER}"
+      DATA_SOURCE_PASS: "${PERSONAL_DB_PASSWORD}"
+
 networks:
   homelab_network:
     external: true
