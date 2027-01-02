@@ -10,6 +10,7 @@
 
 - [ ] **RESEARCH** - Non-native OIDC integration for services using forward-auth.
 - [ ] **CONFIG** - Separate/restrict Docker networks.
+- [ ] **CONFIG** - Restrict volume mounts to read-only if applicable.
 - [ ] **DEPLOY** - Automated major release RSS notifications.
 - [ ] **DEPLOY** - Home Assistant.
 - [ ] **RESEARCH** - Fail2Ban.

@@ -53,6 +53,6 @@ Docs live under [`docs/`](docs/), grouped by category:
 |-------------------------------------------------|-----------------------------------------------------------|
 | [getting-started/](docs/getting-started/)       | Prerequisites and deployment steps                        |
 | [service-management/](docs/service-management/) | Conventions and procedure for adding/maintaining services |
-| [reference/](docs/reference/)                   | Current-state lookups, services, auth, secrets, hardware  |
+| [reference/](docs/reference/)                   | Current-state lookups, services, auth, Nginx, hardware    |
 | [operations/](docs/operations/)                 | Ongoing maintenance procedures (backups, etc.)            |
 | [misc/](docs/misc/)                             | Planning and anything that doesn't fit elsewhere          |

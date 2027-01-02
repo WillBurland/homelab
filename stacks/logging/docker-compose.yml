@@ -65,6 +65,8 @@ services:
       GF_AUTH_SIGNOUT_REDIRECT_URL: "https://authentik.${SERVER_DOMAIN}/application/o/grafana/end-session/"
       GF_AUTH_OAUTH_AUTO_LOGIN: "true"
       GF_SERVER_ROOT_URL: "https://grafana.${SERVER_DOMAIN}"
+      GF_PROVISIONING_REPOSITORY_TYPES: "git|local"
+      GF_PROVISIONING_ALLOWED_GIT_URLS: "forgejo.willburland.com"
     healthcheck:
       <<: *healthcheck_defaults
       test: ["CMD-SHELL", "wget --spider -q http://127.0.0.1:3000/api/health || exit 1"]
